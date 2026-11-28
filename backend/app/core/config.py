@@ -1,4 +1,5 @@
 ﻿from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field
@@ -54,7 +55,10 @@ class Settings(BaseSettings):
         """Compatibility property for Bhuvan's development application."""
         return self.APP_NAME
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(
+            Path(__file__).resolve().parents[3] / ".env",
+            Path(__file__).resolve().parents[2] / ".env",
+        ),
         env_file_encoding="utf-8",
         case_sensitive=False,
         extra="ignore",
