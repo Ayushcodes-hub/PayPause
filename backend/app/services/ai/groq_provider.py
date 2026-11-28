@@ -1,9 +1,8 @@
-import logging
+﻿import logging
 
 from groq import APIError, AsyncGroq
 
 from app.core.config import settings
-
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +20,7 @@ class AIProviderUnavailable(AIProviderError):
 
 
 class GroqAIProvider:
-    """Reusable asynchronous Groq chat-completion provider."""
+    """Conversational asynchronous Groq AI provider."""
 
     def __init__(self, client=None):
         if settings.AI_PROVIDER != "groq":
@@ -50,36 +49,42 @@ class GroqAIProvider:
         self,
         system_prompt: str,
         user_prompt: str,
-        temperature: float = 0.2,
-        max_tokens: int = 1024,
+        history: list[dict[str, str]] | None = None,
+        temperature: float = 0.4,
+        max_tokens: int = 2500,
     ) -> str:
-        """Generate text using Groq chat completions."""
 
-        if not isinstance(system_prompt, str) or not system_prompt.strip():
-            raise ValueError("System prompt cannot be empty.")
-
-        if not isinstance(user_prompt, str) or not user_prompt.strip():
-            raise ValueError("User prompt cannot be empty.")
+        if not system_prompt.strip() or not user_prompt.strip():
+            raise ValueError("Prompts cannot be empty.")
 
         if not 0 <= temperature <= 2:
             raise ValueError("Temperature must be between 0 and 2.")
 
         if not 1 <= max_tokens <= 8192:
-            raise ValueError("max_tokens must be between 1 and 8192.")
+            raise ValueError("Invalid completion token limit.")
+
+        messages = [{"role": "system", "content": system_prompt}]
+
+        for item in (history or [])[-12:]:
+            role = item.get("role")
+            content = item.get("content")
+
+            if role in ("user", "assistant") and isinstance(content, str):
+                if content.strip():
+                    messages.append({
+                        "role": role,
+                        "content": content.strip()[:4000],
+                    })
+
+        messages.append({
+            "role": "user",
+            "content": user_prompt,
+        })
 
         try:
             response = await self.client.chat.completions.create(
                 model=self.model,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": system_prompt,
-                    },
-                    {
-                        "role": "user",
-                        "content": user_prompt,
-                    },
-                ],
+                messages=messages,
                 temperature=temperature,
                 max_completion_tokens=max_tokens,
                 stream=False,
@@ -101,15 +106,16 @@ class GroqAIProvider:
 
         except APIError as exc:
             status_code = getattr(exc, "status_code", None)
+
             logger.warning(
                 "Groq API request failed. HTTP status: %s",
                 status_code,
             )
+
             raise AIProviderUnavailable(
-                "The AI provider request failed. Please try again later."
+                "The AI provider request failed."
             ) from exc
 
 
 def get_ai_provider() -> GroqAIProvider:
-    """Create a configured Groq provider instance."""
     return GroqAIProvider()
