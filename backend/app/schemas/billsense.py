@@ -1,4 +1,4 @@
-﻿from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field
 
 
 class BillSenseField(BaseModel):
@@ -40,6 +40,11 @@ class ConsumptionAnalysisResponse(BaseModel):
     change_percentage: float | None
     usage_status: str
     observations: list[str] = Field(default_factory=list)
+
+
+class BillSenseAIInsights(BaseModel):
+    explanation: str
+    recommendations: list[str] = Field(default_factory=list)
 
 
 class BillSenseAssessment(BaseModel):
