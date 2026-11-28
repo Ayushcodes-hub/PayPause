@@ -12,6 +12,7 @@ import { api, money, dateLabel } from './lib/api'
 import FinancialOrb from './components/FinancialOrb'
 import BillSense from './components/BillSense'
 import { Payments, Subscriptions, Recovery } from './components/WorkspaceModules'
+import { AIAssistant, SettingsPanel, HelpCenter, WorkspaceSearch } from './components/WorkspaceUtilityModules'
 
 const navigation = [
   { label: 'Overview', icon: LayoutDashboard },
@@ -298,15 +299,10 @@ function App() {
           {active === 'Subscriptions' && <Subscriptions />}
           {active === 'Recovery' && <Recovery />}
 
-          {['AI Assistant', 'Plans', 'Settings', 'Help', 'Search'].includes(active) && (
-            <div className="module-notice">
-              <Sparkles size={20}/>
-              <div>
-                <strong>{active}</strong>
-                <p>This workspace will be connected when its dedicated backend functionality is available.</p>
-              </div>
-            </div>
-          )}
+          {active === 'AI Assistant' && <AIAssistant />}
+          {active === 'Settings' && <SettingsPanel />}
+          {active === 'Help' && <HelpCenter />}
+          {active === 'Search' && <WorkspaceSearch onNavigate={setActive} />}
 
           {active === 'Overview' && (
             <>

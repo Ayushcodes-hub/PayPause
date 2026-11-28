@@ -21,6 +21,7 @@ from backend.app.api.payments import router as payments_router
 from backend.app.api.subscriptions import router as subscriptions_router
 from backend.app.api.recovery import router as recovery_router
 from backend.app.api.experiments import router as experiments_router
+from backend.app.api.ai import router as ai_router
 from backend.app.core.dependencies import get_current_user as get_bhuvan_dev_user
 from backend.app.core.bhuvan_auth_bridge import get_bhuvan_supabase_user
 
@@ -76,6 +77,7 @@ app.include_router(
 # Bhuvan modules: use verified Supabase identity instead of dev X-User-Id auth.
 app.dependency_overrides[get_bhuvan_dev_user] = get_bhuvan_supabase_user
 
+app.include_router(ai_router)
 app.include_router(payments_router)
 app.include_router(subscriptions_router)
 app.include_router(recovery_router)

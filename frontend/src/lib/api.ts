@@ -1,7 +1,7 @@
-﻿import { supabase } from './supabase'
+import { supabase } from './supabase'
 
 const API_BASE = (
-  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
+  import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '')
 ).replace(/\/$/, '')
 
 export async function api<T = any>(
@@ -32,7 +32,7 @@ export async function api<T = any>(
   const payload = await response.json().catch(() => ({}))
 
   if (!response.ok) {
-    const detail = payload?.detail
+    const detail = payload?.error?.message || payload?.detail
     const message =
       typeof detail === 'string'
         ? detail
