@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import {
@@ -43,7 +43,9 @@ type DashboardRenewal = {
   days_remaining: number
 }
 
-function App() {
+type AppProps = { userEmail: string; onSignOut: () => Promise<void> }
+
+function App({ userEmail, onSignOut }: AppProps) {
   const [active, setActive] = useState('Overview')
   const [period, setPeriod] = useState('This month')
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -141,7 +143,7 @@ function App() {
     name: payment.merchant,
     category: payment.category || payment.provider,
     date: dateLabel(payment.payment_date),
-    amount: `−${money(payment.amount, payment.currency || 'INR')}`,
+    amount: `âˆ’${money(payment.amount, payment.currency || 'INR')}`,
     icon: (payment.merchant || '?').slice(0, 1).toUpperCase(),
     color: 'blue',
     status: payment.status,
@@ -214,12 +216,12 @@ function App() {
             <span>Help & support</span>
           </button>
           <div className="profile">
-            <div className="profile-avatar">AA</div>
+            <div className="profile-avatar">{userEmail.slice(0, 2).toUpperCase()}</div>
             <div className="profile-copy">
-              <strong>Ayush Aryaman</strong>
-              <span>Personal account</span>
+              <strong>{userEmail}</strong>
+              <span>Authenticated account</span>
             </div>
-            <MoreHorizontal size={19} className="muted"/>
+            <button className="nav-item" onClick={() => void onSignOut()} title="Sign out">Sign out</button>
           </div>
         </div>
       </aside>
@@ -280,7 +282,7 @@ function App() {
               </div>
               <h1>
                 {active === 'Overview'
-                  ? <>Good evening, <span>Ayush.</span></>
+                  ? <>Welcome back, <span>{userEmail.split('@')[0]}.</span></>
                   : pageTitle}
               </h1>
               <p className="welcome-subtitle">
@@ -507,8 +509,8 @@ function App() {
               </motion.section>
 
               <footer className="footer">
-                <span>© 2026 PayPause Technologies</span>
-                <span><i/> Preview data — API verification required</span>
+                <span>Â© 2026 PayPause Technologies</span>
+                <span><i/> Preview data â€” API verification required</span>
                 <span>Built for financial clarity.</span>
               </footer>
             </>
@@ -520,3 +522,4 @@ function App() {
 }
 
 export default App
+
