@@ -12,38 +12,63 @@ type Message = {
   content: string
 }
 
+
 export function AIAssistant() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      content: 'Hello! I can help explain payment statuses, subscriptions, refunds and everyday financial concepts. What would you like to understand?'
+      content: 'I am PayPause Agent. Give me a UPI ID or payment URL and I will execute PayGuard, analyze the result and explain the risks.'
     }
   ])
+
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [trace, setTrace] = useState<any[]>([])
+  const [assessment, setAssessment] = useState<any>(null)
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
     const message = draft.trim()
     if (!message || busy) return
 
     setDraft('')
     setError('')
-    setMessages(current => [...current, { role: 'user', content: message }])
+    setTrace([])
+    setAssessment(null)
+
+    setMessages(current => [
+      ...current,
+      { role: 'user', content: message }
+    ])
+
     setBusy(true)
 
     try {
-      const result = await api<{ reply: string }>('/api/ai/chat', {
+      const result = await api<{
+        reply: string
+        trace: any[]
+        assessment: any
+      }>('/api/ai/agent', {
         method: 'POST',
         body: JSON.stringify({ message })
       })
+
       setMessages(current => [
         ...current,
         { role: 'assistant', content: result.reply }
       ])
+
+      setTrace(result.trace || [])
+      setAssessment(result.assessment || null)
+
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'The assistant could not respond.')
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Agent execution failed.'
+      )
     } finally {
       setBusy(false)
     }
@@ -51,56 +76,159 @@ export function AIAssistant() {
 
   return (
     <section className="wu-page">
+
       <div className="wu-heading">
         <div>
-          <span className="wu-eyebrow"><Sparkles size={14}/> PAYPAUSE INTELLIGENCE</span>
-          <h2>Your financial co-pilot.</h2>
-          <p>Ask questions about payments, refunds, bills and subscriptions.</p>
+          <span className="wu-eyebrow">
+            <Sparkles size={14} />
+            PAYPAUSE AGENTIC AI
+          </span>
+
+          <h2>Your payment safety agent.</h2>
+
+          <p>
+            An intelligent agent that detects intent,
+            executes tools and explains results.
+          </p>
         </div>
-        <div className="wu-icon"><Bot size={24}/></div>
+
+        <div className="wu-icon">
+          <Bot size={24} />
+        </div>
       </div>
 
       <div className="wu-chat">
+
         <div className="wu-chat-top">
-          <span className="wu-online"/>
-          <strong>PayPause AI</strong>
-          <small>Financial education assistant</small>
+          <span className="wu-online" />
+          <strong>PayPause Agent</strong>
+          <small>Agentic financial intelligence</small>
         </div>
 
         <div className="wu-messages" aria-live="polite">
+
           {messages.map((message, index) => (
-            <div className={`wu-message ${message.role}`} key={index}>
-              {message.role === 'assistant' && <Bot size={17}/>}
+            <div
+              className={`wu-message ${message.role}`}
+              key={index}
+            >
+              {message.role === 'assistant' && <Bot size={17} />}
               <p>{message.content}</p>
             </div>
           ))}
+
           {busy && (
             <div className="wu-message assistant">
-              <LoaderCircle size={17} className="wu-spin"/>
-              <p>Preparing your answer...</p>
+              <LoaderCircle className="wu-spin" size={17} />
+              <p>Agent is executing tools...</p>
             </div>
           )}
+
         </div>
 
-        {error && <div className="wu-error">{error}</div>}
+        {trace.length > 0 && (
+          <div style={{
+            margin: '14px 0',
+            padding: 16,
+            border: '1px solid var(--border, #333)',
+            borderRadius: 12
+          }}>
+            <strong>Agent execution trace</strong>
+
+            {trace.map((step, index) => (
+              <div
+                key={index}
+                style={{
+                  display: 'flex',
+                  gap: 10,
+                  padding: '10px 0'
+                }}
+              >
+                <span>
+                  {step.status === 'completed' ? '✓' : '○'}
+                </span>
+
+                <div>
+                  <strong>{step.name}</strong>
+                  <div style={{ fontSize: 13, opacity: 0.7 }}>
+                    {step.detail}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {assessment && (
+          <div style={{
+            margin: '14px 0',
+            padding: 16,
+            border: '1px solid var(--border, #333)',
+            borderRadius: 12
+          }}>
+
+            <h3>PayGuard assessment</h3>
+
+            <h2>
+              {String(assessment.risk_level).toUpperCase()}
+              {' · '}
+              {assessment.risk_score}/100
+            </h2>
+
+            <strong>Evidence</strong>
+
+            {(assessment.evidence || []).map(
+              (item: any, index: number) => (
+                <div key={index} style={{ marginTop: 10 }}>
+                  <strong>{item.title}</strong>
+                  <p>{item.description}</p>
+                </div>
+              )
+            )}
+
+            <strong>Recommendations</strong>
+
+            {(assessment.recommendations || []).map(
+              (item: any, index: number) => (
+                <p key={index}>
+                  {item.action} — {item.reason}
+                </p>
+              )
+            )}
+
+            <small>{assessment.disclaimer}</small>
+
+          </div>
+        )}
+
+        {error && (
+          <div className="wu-error">{error}</div>
+        )}
 
         <form className="wu-compose" onSubmit={send}>
+
           <input
             value={draft}
             onChange={event => setDraft(event.target.value)}
-            placeholder="Ask about a payment, bill or subscription..."
-            maxLength={4000}
+            placeholder="Enter UPI ID or payment URL..."
+            maxLength={2048}
             disabled={busy}
-            aria-label="Message the AI assistant"
           />
-          <button type="submit" disabled={busy || !draft.trim()} aria-label="Send message">
-            <Send size={17}/>
+
+          <button
+            type="submit"
+            disabled={busy || !draft.trim()}
+          >
+            <Send size={17} />
           </button>
+
         </form>
+
         <p className="wu-disclaimer">
-          AI responses are informational, may contain errors and are not financial advice.
+          Automated screening is not a guarantee.
           Never share your UPI PIN, OTP, CVV or banking password.
         </p>
+
       </div>
     </section>
   )
