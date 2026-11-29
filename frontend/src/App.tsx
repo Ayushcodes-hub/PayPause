@@ -1,4 +1,4 @@
-﻿
+
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import {
@@ -143,7 +143,7 @@ function App({ userEmail, onSignOut }: AppProps) {
     name: payment.merchant,
     category: payment.category || payment.provider,
     date: dateLabel(payment.payment_date),
-    amount: `âˆ’${money(payment.amount, payment.currency || 'INR')}`,
+    amount: `−${money(payment.amount, payment.currency || 'INR')}`,
     icon: (payment.merchant || '?').slice(0, 1).toUpperCase(),
     color: 'blue',
     status: payment.status,
@@ -509,8 +509,8 @@ function App({ userEmail, onSignOut }: AppProps) {
               </motion.section>
 
               <footer className="footer">
-                <span>Â© 2026 PayPause Technologies</span>
-                <span><i/> Preview data â€” API verification required</span>
+                <span>© 2026 PayPause Technologies</span>
+                <span><i/> Preview data — API verification required</span>
                 <span>Built for financial clarity.</span>
               </footer>
             </>
